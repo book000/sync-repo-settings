@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    uses: book000/templates/.github/workflows/reusable-shellcheck-ci.yml@master
+
+  actionlint:
+    uses: book000/templates/.github/workflows/reusable-actionlint.yml@master
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: git ls-files -z '*.sh' | xargs -0 -n1 bash -n
+      - run: bash tests/run.sh
+
+  finished-ci:
+    name: finished-ci
+    needs: [shellcheck, actionlint, test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

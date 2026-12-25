@@ -17,8 +17,9 @@ Runtime log and error messages are English too.
 - Secrets (`PERSONAL_ACCESS_TOKEN`) are never echoed or logged, and `--repo`/`--target` values cannot inject into API paths or shell commands.
 - Changes to `config.json` structure or CLI options update the `usage` text, `README.md` and `AGENTS.md` together.
 - Commit and PR titles follow Conventional Commits.
+- Behavior changes come with a test in `tests/test-*.sh`.
 
 ## Do not flag
 
-- `SC2155` shellcheck warnings (`local x=$(...)`) are existing and accepted.
+- `SC2155` shellcheck warnings (`local x=$(...)`) are accepted and disabled in `.shellcheckrc`.
 - Updating `usage`, `README.md` and `AGENTS.md` together after a config or option change is intended, not duplication.
