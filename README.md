@@ -50,7 +50,7 @@ The shipped defaults of the first block (squash-merge-only repository settings, 
 
 Progress and errors go to stderr; stdout carries only the Markdown output. A failing `repo_settings` or `workflow_permissions` API call, a ruleset creation that fails with anything other than HTTP 403, and failures of Actions variables, Actions policies, ruleset updates and Copilot review are logged and skipped, and the run continues with the next section and repository. The exit status stays 0 in these cases.
 
-Run `bash tests/all-skip.sh` to check that `_all` rules preserve skipped settings, and `bash tests/blocks.sh` to check the handling of config blocks, both using a stubbed GitHub CLI.
+Run `bash tests/run.sh` to run the tests (`tests/test-*.sh`), which run the real script against a stubbed GitHub CLI.
 
 ## Configuration
 
@@ -121,6 +121,7 @@ In `settings`, use a setting key to override that setting, or `_all` to override
 
 ## Workflows
 
+- **CI** (`ci.yml`): on pull requests and pushes to `master`, runs ShellCheck, the workflow lint, `bash -n` and the tests, and aggregates the results into the `finished-ci` job.
 - **Sync Repository Settings** (`sync.yml`): runs every hour and on manual dispatch (inputs `target` and `dry_run`). Needs the `PERSONAL_ACCESS_TOKEN` secret.
 - **PR Preview** and **PR Preview Comment** (`pr-preview.yml`, `pr-preview-comment.yml`): for pull requests to `master`, run `apply-settings.sh --dry-run --markdown` with the PR's code and post (or update) the result as a PR comment. Pull requests from forks need approval of the `pr-preview` Environment; approving runs the PR's own `apply-settings.sh` with the cross-repository token, so review the diff first.
 - **Keep Alive** (`keep-alive.yml`): on the 1st and 15th of each month, calls the enable-workflow API for `keep-alive.yml` and `sync.yml` so GitHub does not disable them after 60 days of inactivity.
